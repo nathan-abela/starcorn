@@ -3,7 +3,7 @@
  *
  * Each repo is matched against category definitions using three signal types:
  * 1. **Topics** (score: 100) - GitHub topics assigned to the repo
- * 2. **Keywords** (score: 50) - Substring matches in repo name or description
+ * 2. **Keywords** (score: 50) - Whole-word matches in repo name or description
  * 3. **Name patterns** (score: 25) - Patterns in the repo name (ex. "-cli", "ui-")
  *
  * When a repo matches multiple categories:
@@ -31,7 +31,7 @@ import type { CategoryOverrides, GitHubRepo } from "@/types";
 /**
  * Defines matching rules for a category.
  * @property topics - GitHub topics that match this category (exact match, case-insensitive)
- * @property keywords - Substrings to find in repo name or description
+ * @property keywords - Words to find in repo name or description
  * @property namePatterns - Patterns to match in repo name (ex. "-ui", "awesome-")
  * @property priority - Tiebreaker when match types are equal (higher wins)
  */
@@ -74,7 +74,7 @@ export const CATEGORY_DEFINITIONS: Record<string, CategoryDefinition> = {
   },
   "Blockchain & Web3": {
     topics: ["blockchain", "ethereum", "solidity", "web3", "cryptocurrency", "crypto", "defi", "smart-contracts", "nft"],
-    keywords: ["blockchain", "ethereum", "solidity", "web3", "crypto", "smart-contract", "evm", "defi", "token", "wallet"],
+    keywords: ["blockchain", "ethereum", "solidity", "web3", "crypto", "cryptocurrency", "smart-contract", "evm", "defi", "token", "wallet"],
     priority: 8,
   },
   "Data & Visualization": {
@@ -84,7 +84,7 @@ export const CATEGORY_DEFINITIONS: Record<string, CategoryDefinition> = {
   },
   Database: {
     topics: ["database", "sql", "nosql", "orm", "postgresql", "mysql", "mongodb", "redis", "sqlite"],
-    keywords: ["database", "sql", "postgres", "mysql", "mongodb", "redis", "sqlite", "orm", "activerecord", "mongoid"],
+    keywords: ["database", "sql", "postgres", "postgresql", "nosql", "mysql", "mongodb", "redis", "sqlite", "orm", "activerecord", "mongoid"],
     priority: 7,
   },
   "Design Resources": {
@@ -95,7 +95,7 @@ export const CATEGORY_DEFINITIONS: Record<string, CategoryDefinition> = {
   },
   "Developer Tools": {
     topics: ["developer-tools", "devtools", "cli", "tooling", "productivity-tools", "developer-tool", "vim-plugin", "neovim-plugin", "editor", "ide", "code-editor", "syntax-highlighting"],
-    keywords: ["cli", "debug", "lint", "format", "editor", "terminal", "eslint", "prettier", "vim", "neovim", "dotfiles", "irb", "repl", "console", "environment variable"],
+    keywords: ["cli", "debug", "lint", "format", "debugger", "debugging", "formatter", "formatting", "editor", "terminal", "eslint", "prettier", "vim", "neovim", "dotfiles", "irb", "repl", "console", "environment variable"],
     namePatterns: ["-cli", "vim-", "-vim", "dotenv"],
     priority: 6,
   },
@@ -112,7 +112,7 @@ export const CATEGORY_DEFINITIONS: Record<string, CategoryDefinition> = {
   },
   Mobile: {
     topics: ["mobile", "ios", "android", "react-native", "flutter", "mobile-app"],
-    keywords: ["react-native", "flutter", "swift", "kotlin", "expo"],
+    keywords: ["react-native", "flutter", "swift", "swiftui", "swiftlint", "kotlin", "expo"],
     priority: 8,
   },
   Presentations: {
@@ -173,6 +173,35 @@ interface MatchResult {
   priority: number;
 }
 
+const WORD_ENDINGS = "(?:s|es|js|ed|er|ers|ing)?";
+
+/**
+ * Builds a matcher for whole words plus common endings, so "orm" matches "ORMs" but not "platform".
+ * A hyphen at the edge of a term is its own boundary: "-cli" matches "foo-cli" but not "foo-client".
+ */
+function buildWordMatcher(terms: string[] = []): RegExp | null {
+  if (terms.length === 0) return null;
+
+  const alternatives = terms.map((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const start = /^[a-z0-9]/.test(term) ? "(?:^|[^a-z0-9])" : "";
+    const end = /[a-z0-9]$/.test(term) ? `${WORD_ENDINGS}(?![a-z0-9])` : "";
+    return `${start}${escaped}${end}`;
+  });
+
+  return new RegExp(alternatives.join("|"));
+}
+
+const CATEGORY_MATCHERS = new Map(
+  Object.values(CATEGORY_DEFINITIONS).map((definition) => [
+    definition,
+    {
+      keywords: buildWordMatcher(definition.keywords),
+      namePatterns: buildWordMatcher(definition.namePatterns),
+    },
+  ])
+);
+
 /**
  * Determines how a repo matches a category definition.
  * Checks in order: topics (strongest) -> keywords -> name patterns (weakest).
@@ -188,17 +217,15 @@ function getMatchType(repo: GitHubRepo, definition: CategoryDefinition): MatchTy
     return "topic";
   }
 
+  const matchers = CATEGORY_MATCHERS.get(definition);
+
   // Check keyword matches in name or description
-  if (
-    definition.keywords?.some(
-      (keyword) => repoName.includes(keyword) || repoDescription.includes(keyword)
-    )
-  ) {
+  if (matchers?.keywords?.test(repoName) || matchers?.keywords?.test(repoDescription)) {
     return "keyword";
   }
 
   // Check name patterns
-  if (definition.namePatterns?.some((pattern) => repoName.includes(pattern))) {
+  if (matchers?.namePatterns?.test(repoName)) {
     return "namePattern";
   }
 
