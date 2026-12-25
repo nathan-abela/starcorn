@@ -347,6 +347,10 @@ function getPushedTime(repo: GitHubRepo): number {
   return repo.pushed_at ? new Date(repo.pushed_at).getTime() : 0;
 }
 
+function getStarredTime(repo: GitHubRepo): number {
+  return new Date(repo.starred_at).getTime();
+}
+
 /** Each repo has exactly one status. Inactive means no push in the last year. */
 export function getRepoStatus(repo: GitHubRepo): RepoStatus {
   if (repo.archived) return "archived";
@@ -369,6 +373,8 @@ export type SortOption =
   | "name-desc"
   | "stars-desc"
   | "stars-asc"
+  | "starred-desc"
+  | "starred-asc"
   | "updated-desc"
   | "updated-asc"
   | "language";
@@ -385,6 +391,10 @@ export function sortRepos(repos: GitHubRepo[], sortOption: SortOption): GitHubRe
       return sorted.sort((a, b) => b.stargazers_count - a.stargazers_count);
     case "stars-asc":
       return sorted.sort((a, b) => a.stargazers_count - b.stargazers_count);
+    case "starred-desc":
+      return sorted.sort((a, b) => getStarredTime(b) - getStarredTime(a));
+    case "starred-asc":
+      return sorted.sort((a, b) => getStarredTime(a) - getStarredTime(b));
     case "updated-desc":
       return sorted.sort((a, b) => getPushedTime(b) - getPushedTime(a));
     case "updated-asc":

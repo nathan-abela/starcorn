@@ -105,6 +105,7 @@ export function RepoCard({ repo }: RepoCardProps) {
         {isExpanded && (
           <div className="mt-4 border-t pt-4">
             <div className="text-muted-foreground flex items-center gap-4 text-xs">
+              <span>Starred {new Date(repo.starred_at).toLocaleDateString()}</span>
               {repo.pushed_at && (
                 <span>Last push {new Date(repo.pushed_at).toLocaleDateString()}</span>
               )}

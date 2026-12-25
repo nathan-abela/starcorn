@@ -12,6 +12,7 @@ export interface GitHubRepo {
     avatar_url: string;
   };
   pushed_at: string | null;
+  starred_at: string;
   archived: boolean;
   fork: boolean;
   private: boolean;

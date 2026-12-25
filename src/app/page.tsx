@@ -49,7 +49,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { TokenInput } from "@/components/token-input";
 import { UsernameInput } from "@/components/username-input";
 
-const SESSION_STORAGE_KEY = "starcorn:session:v2";
+const SESSION_STORAGE_KEY = "starcorn:session";
 
 interface SessionData {
   username: string;

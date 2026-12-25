@@ -119,6 +119,8 @@ export function FilterControls({
           <SelectContent>
             <SelectItem value="stars-desc">Stars (High to Low)</SelectItem>
             <SelectItem value="stars-asc">Stars (Low to High)</SelectItem>
+            <SelectItem value="starred-desc">Recently Starred</SelectItem>
+            <SelectItem value="starred-asc">Oldest Starred</SelectItem>
             <SelectItem value="name-asc">Name (A-Z)</SelectItem>
             <SelectItem value="name-desc">Name (Z-A)</SelectItem>
             <SelectItem value="updated-desc">Recently Updated</SelectItem>

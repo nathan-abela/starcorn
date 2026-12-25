@@ -3,10 +3,15 @@ import type { FetchProgress, FetchResult, GitHubRepo, RateLimitInfo } from "@/ty
 const GITHUB_API_BASE = "https://api.github.com";
 const PER_PAGE = 100;
 
-function toPublicRepos(pageData: GitHubRepo[]): GitHubRepo[] {
+interface StarredItem {
+  starred_at: string;
+  repo: Omit<GitHubRepo, "starred_at">;
+}
+
+function toPublicRepos(pageData: StarredItem[]): GitHubRepo[] {
   return pageData
-    .filter((repo) => !repo.private)
-    .map((repo) => ({
+    .filter(({ repo }) => !repo.private)
+    .map(({ starred_at, repo }) => ({
       id: repo.id,
       name: repo.name,
       full_name: repo.full_name,
@@ -17,6 +22,7 @@ function toPublicRepos(pageData: GitHubRepo[]): GitHubRepo[] {
       topics: repo.topics ?? [],
       owner: { login: repo.owner.login, avatar_url: repo.owner.avatar_url },
       pushed_at: repo.pushed_at,
+      starred_at,
       archived: repo.archived,
       fork: repo.fork,
       private: repo.private,
@@ -95,7 +101,7 @@ export async function fetchStarredRepos(
   let rateLimit: RateLimitInfo | undefined;
 
   const headers: HeadersInit = {
-    Accept: "application/vnd.github.v3+json",
+    Accept: "application/vnd.github.star+json",
   };
 
   if (token) {
@@ -152,7 +158,7 @@ export async function fetchStarredRepos(
     const { lastPage } = parseLinkHeader(linkHeader);
     totalPages = lastPage;
 
-    const firstPageData: GitHubRepo[] = await firstResponse.json();
+    const firstPageData: StarredItem[] = await firstResponse.json();
     estimatedTotal = lastPage > 1 ? lastPage * PER_PAGE : firstPageData.length;
     const publicRepos = toPublicRepos(firstPageData);
     repos.push(...publicRepos);
@@ -211,7 +217,7 @@ export async function fetchStarredRepos(
         };
       }
 
-      const pageData: GitHubRepo[] = await response.json();
+      const pageData: StarredItem[] = await response.json();
       const publicPageRepos = toPublicRepos(pageData);
       repos.push(...publicPageRepos);
 
