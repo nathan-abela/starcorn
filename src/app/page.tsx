@@ -43,6 +43,9 @@ interface SessionData {
   username: string;
   repos: GitHubRepo[];
   categoryOverrides: CategoryOverrides;
+  isPartial?: boolean;
+  requiresToken?: boolean;
+  error?: string | null;
 }
 
 export default function Home() {
@@ -72,6 +75,9 @@ export default function Home() {
         setUsername(data.username);
         setRepos(data.repos);
         setCategoryOverrides(data.categoryOverrides);
+        setIsPartial(data.isPartial ?? false);
+        setRequiresToken(data.requiresToken ?? false);
+        setError(data.error ?? null);
         setStatus("success");
         setTimeout(() => {
           toast(
@@ -91,13 +97,20 @@ export default function Home() {
 
   useEffect(() => {
     if (!isHydrated || repos.length === 0 || username === DEMO_USERNAME) return;
-    const data: SessionData = { username, repos, categoryOverrides };
+    const data: SessionData = {
+      username,
+      repos,
+      categoryOverrides,
+      isPartial,
+      requiresToken,
+      error,
+    };
     try {
       sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(data));
     } catch {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     }
-  }, [isHydrated, username, repos, categoryOverrides]);
+  }, [isHydrated, username, repos, categoryOverrides, isPartial, requiresToken, error]);
 
   const hasManualOverrides = Object.keys(categoryOverrides).length > 0;
 
@@ -133,6 +146,12 @@ export default function Home() {
     setTimeout(() => {
       categorySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
+  const handleSearchChange = useCallback((query: string) => {
+    setSearchQuery(query);
+    if (query.trim() && !hasTrackedSearch.current) {
+      hasTrackedSearch.current = true;
+      trackSearchUsed();
+    }
   }, []);
 
   const handleMoveRepo = useCallback(
@@ -335,7 +354,7 @@ export default function Home() {
           {status === "success" && repos.length > 0 && (
             <div className="w-full space-y-6">
               {isPartial && error && (
-                <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200/90">
+                <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200/90">
                   <span>{error}</span>
                 </div>
               )}
@@ -384,7 +403,7 @@ export default function Home() {
 
                 <FilterControls
                   searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
+                  onSearchChange={handleSearchChange}
                   sortOption={sortOption}
                   onSortChange={setSortOption}
                 />
