@@ -19,14 +19,18 @@ import {
   trackRepoMoved,
   trackSearchUsed,
   trackStarsFetched,
+  trackStatusFiltered,
   trackTokenPrompted,
 } from "@/lib/analytics";
 import {
   categorizeRepos,
+  countReposByStatus,
   filterRepos,
+  filterReposByStatus,
   sortRepos,
   type Category,
   type SortOption,
+  type StatusFilter,
 } from "@/lib/categories";
 import { DEMO_REPOS, DEMO_USERNAME } from "@/lib/demo-data";
 import { fetchStarredRepos } from "@/lib/github";
@@ -70,6 +74,7 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOption, setSortOption] = useState<SortOption>("stars-desc");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [categoryOverrides, setCategoryOverrides] = useState<CategoryOverrides>({});
   const [isHydrated, setIsHydrated] = useState(false);
@@ -128,16 +133,20 @@ export default function Home() {
     [repos, categoryOverrides]
   );
 
-  const filteredCategories = useMemo((): Category[] => {
-    return categories.map((cat) => ({
-      ...cat,
-      repos: sortRepos(filterRepos(cat.repos, searchQuery), sortOption),
-    }));
-  }, [categories, searchQuery, sortOption]);
+  const statusCounts = useMemo(() => countReposByStatus(repos), [repos]);
 
-  const allReposFiltered = useMemo(() => {
-    return sortRepos(filterRepos(repos, searchQuery), sortOption);
-  }, [repos, searchQuery, sortOption]);
+  const applyFilters = useCallback(
+    (list: GitHubRepo[]) =>
+      sortRepos(filterRepos(filterReposByStatus(list, statusFilter), searchQuery), sortOption),
+    [statusFilter, searchQuery, sortOption]
+  );
+
+  const filteredCategories = useMemo(
+    (): Category[] => categories.map((cat) => ({ ...cat, repos: applyFilters(cat.repos) })),
+    [categories, applyFilters]
+  );
+
+  const allReposFiltered = useMemo(() => applyFilters(repos), [repos, applyFilters]);
 
   const selectedCategoryData = useMemo(() => {
     if (selectedCategory === null) {
@@ -167,6 +176,11 @@ export default function Home() {
       hasTrackedSearch.current = true;
       trackSearchUsed();
     }
+  }, []);
+
+  const handleStatusChange = useCallback((status: StatusFilter) => {
+    setStatusFilter(status);
+    if (status !== "all") trackStatusFiltered(status);
   }, []);
 
   const handleMoveRepo = useCallback(
@@ -223,6 +237,7 @@ export default function Home() {
       setIsOrganization(false);
       setSelectedCategory(null);
       setSearchQuery("");
+      setStatusFilter("all");
       hasTrackedSearch.current = false;
       setCategoryOverrides({});
       setProgress({
@@ -426,6 +441,9 @@ export default function Home() {
                   onSearchChange={handleSearchChange}
                   sortOption={sortOption}
                   onSortChange={setSortOption}
+                  statusFilter={statusFilter}
+                  onStatusChange={handleStatusChange}
+                  statusCounts={statusCounts}
                 />
               </div>
 

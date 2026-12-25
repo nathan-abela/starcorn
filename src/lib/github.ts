@@ -17,6 +17,7 @@ function toPublicRepos(pageData: GitHubRepo[]): GitHubRepo[] {
       topics: repo.topics ?? [],
       owner: { login: repo.owner.login, avatar_url: repo.owner.avatar_url },
       pushed_at: repo.pushed_at,
+      archived: repo.archived,
       fork: repo.fork,
       private: repo.private,
     }));

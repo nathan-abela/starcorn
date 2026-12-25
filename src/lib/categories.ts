@@ -338,8 +338,30 @@ export function filterRepos(repos: GitHubRepo[], query: string): GitHubRepo[] {
   });
 }
 
+export type RepoStatus = "active" | "inactive" | "archived";
+export type StatusFilter = RepoStatus | "all";
+
+const INACTIVE_AFTER_MS = 365 * 24 * 60 * 60 * 1000;
+
 function getPushedTime(repo: GitHubRepo): number {
   return repo.pushed_at ? new Date(repo.pushed_at).getTime() : 0;
+}
+
+/** Each repo has exactly one status. Inactive means no push in the last year. */
+export function getRepoStatus(repo: GitHubRepo): RepoStatus {
+  if (repo.archived) return "archived";
+  return Date.now() - getPushedTime(repo) > INACTIVE_AFTER_MS ? "inactive" : "active";
+}
+
+export function filterReposByStatus(repos: GitHubRepo[], status: StatusFilter): GitHubRepo[] {
+  if (status === "all") return repos;
+  return repos.filter((repo) => getRepoStatus(repo) === status);
+}
+
+export function countReposByStatus(repos: GitHubRepo[]): Record<StatusFilter, number> {
+  const counts = { all: repos.length, active: 0, inactive: 0, archived: 0 };
+  for (const repo of repos) counts[getRepoStatus(repo)]++;
+  return counts;
 }
 
 export type SortOption =

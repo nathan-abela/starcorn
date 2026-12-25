@@ -79,6 +79,11 @@ export function RepoCard({ repo }: RepoCardProps) {
               <Star className="h-4 w-4" />
               {formatNumber(repo.stargazers_count)}
             </span>
+            {repo.archived && (
+              <Badge variant="outline" className="text-muted-foreground text-xs">
+                Archived
+              </Badge>
+            )}
           </div>
 
           {repo.topics.length > 0 && (

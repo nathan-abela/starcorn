@@ -1,6 +1,8 @@
 import type { FetchErrorReason } from "@/types";
 import posthog from "posthog-js";
 
+import type { StatusFilter } from "@/lib/categories";
+
 /**
  * Track when stars are successfully fetched.
  * Only captures the count, never the username (privacy).
@@ -25,6 +27,10 @@ export function trackDemoLoaded() {
 
 export function trackCategorySelected(category: string) {
   posthog.capture("category_selected", { category });
+}
+
+export function trackStatusFiltered(status: StatusFilter) {
+  posthog.capture("status_filtered", { status });
 }
 
 /** Never captures which repo was moved (privacy). */

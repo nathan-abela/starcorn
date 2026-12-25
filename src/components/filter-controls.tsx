@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 
-import type { SortOption } from "@/lib/categories";
+import type { SortOption, StatusFilter } from "@/lib/categories";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -20,13 +20,26 @@ interface FilterControlsProps {
   onSearchChange: (query: string) => void;
   sortOption: SortOption;
   onSortChange: (option: SortOption) => void;
+  statusFilter: StatusFilter;
+  onStatusChange: (status: StatusFilter) => void;
+  statusCounts: Record<StatusFilter, number>;
 }
+
+const STATUS_LABELS: Record<StatusFilter, string> = {
+  all: "All repos",
+  active: "Active",
+  inactive: "No push in 1+ year",
+  archived: "Archived",
+};
 
 export function FilterControls({
   searchQuery,
   onSearchChange,
   sortOption,
   onSortChange,
+  statusFilter,
+  onStatusChange,
+  statusCounts,
 }: FilterControlsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isMac, setIsMac] = useState(false);
@@ -82,20 +95,38 @@ export function FilterControls({
         )}
       </div>
 
-      <Select value={sortOption} onValueChange={(value) => onSortChange(value as SortOption)}>
-        <SelectTrigger className="w-full sm:w-[180px]">
-          <SelectValue placeholder="Sort by..." />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="stars-desc">Stars (High to Low)</SelectItem>
-          <SelectItem value="stars-asc">Stars (Low to High)</SelectItem>
-          <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-          <SelectItem value="name-desc">Name (Z-A)</SelectItem>
-          <SelectItem value="updated-desc">Recently Updated</SelectItem>
-          <SelectItem value="updated-asc">Least Recently Updated</SelectItem>
-          <SelectItem value="language">Group by Language</SelectItem>
-        </SelectContent>
-      </Select>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Select
+          value={statusFilter}
+          onValueChange={(value) => onStatusChange(value as StatusFilter)}
+        >
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by status">
+            <SelectValue>{STATUS_LABELS[statusFilter]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(STATUS_LABELS) as StatusFilter[]).map((status) => (
+              <SelectItem key={status} value={status} disabled={statusCounts[status] === 0}>
+                {STATUS_LABELS[status]} ({statusCounts[status]})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={sortOption} onValueChange={(value) => onSortChange(value as SortOption)}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectValue placeholder="Sort by..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="stars-desc">Stars (High to Low)</SelectItem>
+            <SelectItem value="stars-asc">Stars (Low to High)</SelectItem>
+            <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+            <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+            <SelectItem value="updated-desc">Recently Updated</SelectItem>
+            <SelectItem value="updated-asc">Least Recently Updated</SelectItem>
+            <SelectItem value="language">Group by Language</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }
