@@ -53,7 +53,7 @@ export const DroppableCategory = forwardRef<HTMLDivElement, DroppableCategoryPro
             {category.repos.length} {category.repos.length === 1 ? "repository" : "repositories"}
           </span>
         </div>
-        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {category.repos.map((repo) => (
             <DraggableRepoCard key={repo.id} repo={repo} />
           ))}

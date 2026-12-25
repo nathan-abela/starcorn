@@ -59,7 +59,7 @@ export function RepoCard({ repo }: RepoCardProps) {
                   className={`text-muted-foreground h-4 w-4 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`}
                 />
               </div>
-              <p className="text-muted-foreground mt-2 line-clamp-2 text-sm">
+              <p className="text-muted-foreground mt-2 line-clamp-2 text-sm wrap-anywhere">
                 {repo.description || "No description"}
               </p>
             </div>
