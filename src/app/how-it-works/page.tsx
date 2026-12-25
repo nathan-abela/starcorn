@@ -49,15 +49,15 @@ export default function HowItWorks() {
               <h4 className="mb-3 font-medium">Without a token</h4>
               <ul className="text-muted-foreground space-y-1 text-sm">
                 <li>60 requests per hour</li>
-                <li>30 stars per request</li>
-                <li>≈ 1,800 stars maximum per hour</li>
+                <li>100 stars per request</li>
+                <li>≈ 6,000 stars maximum per hour</li>
               </ul>
 
               <h4 className="mt-6 mb-3 font-medium">With a personal access token</h4>
               <ul className="text-muted-foreground space-y-1 text-sm">
                 <li>5,000 requests per hour</li>
-                <li>30 stars per request</li>
-                <li>≈ 150,000 stars maximum per hour</li>
+                <li>100 stars per request</li>
+                <li>≈ 500,000 stars maximum per hour</li>
               </ul>
             </div>
             <p className="text-muted-foreground text-sm">
@@ -68,7 +68,7 @@ export default function HowItWorks() {
 
           <Section icon={<Key className="h-5 w-5" />} title="Token Safety">
             <p>
-              If you have more than 500 stars or want higher rate limits, you can provide a GitHub
+              If you run out of requests or have thousands of stars, you can provide a GitHub
               personal access token.
             </p>
             <ul className="text-muted-foreground list-inside list-disc space-y-2 text-sm">
@@ -104,7 +104,11 @@ export default function HowItWorks() {
                 close the tab. Only public data (repos, categories) is stored. Your token never
                 leaves memory
               </li>
-              <li>No analytics that track your GitHub activity</li>
+              <li>
+                Anonymous usage analytics only: page views, number of stars fetched, export format,
+                which features and categories are used, page speed and errors. Never usernames,
+                repos, search text or recordings of your screen
+              </li>
               <li>
                 Open source. You can verify everything at{" "}
                 <a
