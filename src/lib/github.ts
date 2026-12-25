@@ -1,7 +1,7 @@
 import type { FetchProgress, FetchResult, GitHubRepo, RateLimitInfo } from "@/types";
 
 const GITHUB_API_BASE = "https://api.github.com";
-const PER_PAGE = 30;
+const PER_PAGE = 100;
 
 function toPublicRepos(pageData: GitHubRepo[]): GitHubRepo[] {
   return pageData
@@ -146,9 +146,9 @@ export async function fetchStarredRepos(
     const linkHeader = firstResponse.headers.get("Link");
     const { lastPage } = parseLinkHeader(linkHeader);
     totalPages = lastPage;
-    estimatedTotal = lastPage * PER_PAGE;
 
     const firstPageData: GitHubRepo[] = await firstResponse.json();
+    estimatedTotal = lastPage > 1 ? lastPage * PER_PAGE : firstPageData.length;
     const publicRepos = toPublicRepos(firstPageData);
     repos.push(...publicRepos);
 
@@ -159,11 +159,11 @@ export async function fetchStarredRepos(
       estimatedTotal,
     });
 
-    if (totalPages > 1 && !token && estimatedTotal > 500) {
+    if (!token && rateLimit && totalPages - 1 > rateLimit.remaining) {
       return {
         repos,
         isPartial: true,
-        error: `This user has ~${estimatedTotal} stars. Add a token to fetch them all.`,
+        error: `Showing ${repos.length} of ~${estimatedTotal} stars. Add a token to fetch them all.`,
         requiresToken: true,
         estimatedTotal,
         rateLimit,
