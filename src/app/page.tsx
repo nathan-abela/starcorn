@@ -12,7 +12,15 @@ import type {
 import { Download, Lock, RotateCcw, Star, Zap } from "lucide-react";
 import { toast } from "sonner";
 
-import { trackStarsFetched } from "@/lib/analytics";
+import {
+  trackCategorySelected,
+  trackDemoLoaded,
+  trackFetchFailed,
+  trackRepoMoved,
+  trackSearchUsed,
+  trackStarsFetched,
+  trackTokenPrompted,
+} from "@/lib/analytics";
 import {
   categorizeRepos,
   filterRepos,
@@ -66,6 +74,7 @@ export default function Home() {
   const [categoryOverrides, setCategoryOverrides] = useState<CategoryOverrides>({});
   const [isHydrated, setIsHydrated] = useState(false);
   const categorySectionRef = useRef<HTMLDivElement>(null);
+  const hasTrackedSearch = useRef(false);
 
   useEffect(() => {
     try {
@@ -137,15 +146,21 @@ export default function Home() {
     return filteredCategories.find((cat) => cat.name === selectedCategory) || null;
   }, [filteredCategories, selectedCategory, allReposFiltered]);
 
-  const handleCategorySelect = useCallback((categoryName: string) => {
-    if (categoryName === "__all__") {
-      setSelectedCategory(null);
-    } else {
-      setSelectedCategory((prev) => (prev === categoryName ? null : categoryName));
-    }
-    setTimeout(() => {
-      categorySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+  const handleCategorySelect = useCallback(
+    (categoryName: string) => {
+      if (categoryName === "__all__" || categoryName === selectedCategory) {
+        setSelectedCategory(null);
+      } else {
+        setSelectedCategory(categoryName);
+        trackCategorySelected(categoryName);
+      }
+      setTimeout(() => {
+        categorySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    },
+    [selectedCategory]
+  );
+
   const handleSearchChange = useCallback((query: string) => {
     setSearchQuery(query);
     if (query.trim() && !hasTrackedSearch.current) {
@@ -166,6 +181,7 @@ export default function Home() {
         ...prev,
         [repoFullName]: targetCategory,
       }));
+      trackRepoMoved(targetCategory);
 
       const repoName = repoFullName.split("/")[1] || repoFullName;
       toast(
@@ -207,6 +223,7 @@ export default function Home() {
       setIsOrganization(false);
       setSelectedCategory(null);
       setSearchQuery("");
+      hasTrackedSearch.current = false;
       setCategoryOverrides({});
       setProgress({
         currentPage: 0,
@@ -225,6 +242,7 @@ export default function Home() {
 
       if (result.requiresToken) {
         setRequiresToken(true);
+        trackTokenPrompted(result.estimatedTotal);
       }
       if (result.isOrganization) {
         setIsOrganization(true);
@@ -233,13 +251,14 @@ export default function Home() {
       if (result.error && result.repos.length === 0) {
         setError(result.error);
         setStatus("error");
+        if (result.errorReason) trackFetchFailed(result.errorReason);
       } else if (result.error) {
         setError(result.error);
         setStatus("success");
-        trackStarsFetched(result.repos.length);
+        trackStarsFetched(result.repos.length, result.isPartial);
       } else {
         setStatus("success");
-        trackStarsFetched(result.repos.length);
+        trackStarsFetched(result.repos.length, result.isPartial);
       }
     },
     [token]
@@ -258,6 +277,7 @@ export default function Home() {
     setCategoryOverrides({});
     setSelectedCategory(null);
     setSearchQuery("");
+    trackDemoLoaded();
     toast("Loaded demo data", { icon: "🎮" });
   }, []);
 
@@ -327,7 +347,7 @@ export default function Home() {
             <FeatureCard
               icon={<Lock className="h-5 w-5" />}
               title="100% Private"
-              description="Data stays in your browser. Nothing is stored or sent anywhere."
+              description="Your stars stay in your browser. No account, no server."
             />
             <FeatureCard
               icon={<Download className="h-5 w-5" />}

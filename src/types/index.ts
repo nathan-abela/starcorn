@@ -29,10 +29,19 @@ export interface RateLimitInfo {
   resetAt: Date;
 }
 
+export type FetchErrorReason =
+  | "not_found"
+  | "rate_limit"
+  | "access_denied"
+  | "invalid_token"
+  | "network"
+  | "api_error";
+
 export interface FetchResult {
   repos: GitHubRepo[];
   isPartial: boolean;
   error?: string;
+  errorReason?: FetchErrorReason;
   requiresToken?: boolean;
   estimatedTotal?: number;
   rateLimit?: RateLimitInfo;

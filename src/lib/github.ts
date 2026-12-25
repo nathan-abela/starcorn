@@ -115,6 +115,7 @@ export async function fetchStarredRepos(
           repos: [],
           isPartial: false,
           error: "Oops! We couldn't find that user. Double-check the username?",
+          errorReason: "not_found",
           rateLimit,
         };
       }
@@ -124,6 +125,7 @@ export async function fetchStarredRepos(
             repos: [],
             isPartial: false,
             error: "Rate limit exceeded. Add a GitHub token to continue, or wait a bit.",
+            errorReason: "rate_limit",
             requiresToken: true,
             rateLimit,
           };
@@ -132,6 +134,7 @@ export async function fetchStarredRepos(
           repos: [],
           isPartial: false,
           error: "Access denied. The user's stars may be private.",
+          errorReason: "access_denied",
           rateLimit,
         };
       }
@@ -139,6 +142,7 @@ export async function fetchStarredRepos(
         repos: [],
         isPartial: false,
         error: `GitHub API error: ${firstResponse.status}`,
+        errorReason: firstResponse.status === 401 ? "invalid_token" : "api_error",
         rateLimit,
       };
     }
@@ -252,6 +256,7 @@ export async function fetchStarredRepos(
         repos.length > 0
           ? `Connection lost. Showing ${repos.length} stars fetched so far.`
           : "Connection lost. Check your internet and try again.",
+      errorReason: "network",
       rateLimit,
     };
   }
