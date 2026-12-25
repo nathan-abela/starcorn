@@ -338,6 +338,10 @@ export function filterRepos(repos: GitHubRepo[], query: string): GitHubRepo[] {
   });
 }
 
+function getPushedTime(repo: GitHubRepo): number {
+  return repo.pushed_at ? new Date(repo.pushed_at).getTime() : 0;
+}
+
 export type SortOption =
   | "name-asc"
   | "name-desc"
@@ -360,13 +364,9 @@ export function sortRepos(repos: GitHubRepo[], sortOption: SortOption): GitHubRe
     case "stars-asc":
       return sorted.sort((a, b) => a.stargazers_count - b.stargazers_count);
     case "updated-desc":
-      return sorted.sort(
-        (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-      );
+      return sorted.sort((a, b) => getPushedTime(b) - getPushedTime(a));
     case "updated-asc":
-      return sorted.sort(
-        (a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
-      );
+      return sorted.sort((a, b) => getPushedTime(a) - getPushedTime(b));
     case "language":
       return sorted.sort((a, b) => {
         const langA = a.language || "zzz";
