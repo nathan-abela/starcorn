@@ -105,9 +105,9 @@ export default function HowItWorks() {
                 leaves memory
               </li>
               <li>
-                Anonymous usage analytics only: page views, number of stars fetched, export format,
-                which features and categories are used, page speed and errors. Never usernames,
-                repos, search text or recordings of your screen
+                Anonymous, cookieless usage analytics only: page views, number of stars fetched,
+                export format, which features and categories are used, page speed and errors. Never
+                usernames, repos, search text or recordings of your screen
               </li>
               <li>
                 Open source. You can verify everything at{" "}

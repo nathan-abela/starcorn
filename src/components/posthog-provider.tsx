@@ -14,6 +14,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }): Re
       posthog.init(POSTHOG_KEY, {
         api_host: POSTHOG_HOST,
         defaults: "2025-11-30",
+        cookieless_mode: "always",
         // Replay and click capture would record the usernames and repos on screen
         disable_session_recording: true,
         autocapture: false,
