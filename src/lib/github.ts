@@ -145,11 +145,20 @@ export async function fetchStarredRepos(
           rateLimit,
         };
       }
+      if (firstResponse.status === 401) {
+        return {
+          repos: [],
+          isPartial: false,
+          error: "GitHub didn't accept your token. Check it, or clear it and try again.",
+          errorReason: "invalid_token",
+          rateLimit,
+        };
+      }
       return {
         repos: [],
         isPartial: false,
         error: `GitHub API error: ${firstResponse.status}`,
-        errorReason: firstResponse.status === 401 ? "invalid_token" : "api_error",
+        errorReason: "api_error",
         rateLimit,
       };
     }
@@ -206,6 +215,14 @@ export async function fetchStarredRepos(
             error: `Rate limit hit after ${repos.length} stars. Add a token to continue.`,
             requiresToken: true,
             estimatedTotal,
+            rateLimit,
+          };
+        }
+        if (response.status === 401) {
+          return {
+            repos,
+            isPartial: true,
+            error: `GitHub stopped accepting your token. Showing ${repos.length} stars fetched so far. Check your token, or clear it and try again.`,
             rateLimit,
           };
         }
