@@ -67,6 +67,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [isPartial, setIsPartial] = useState(false);
   const [username, setUsername] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [requiresToken, setRequiresToken] = useState(false);
   const [isOrganization, setIsOrganization] = useState(false);
@@ -87,6 +88,7 @@ export default function Home() {
       if (saved) {
         const data: SessionData = JSON.parse(saved);
         setUsername(data.username);
+        setUsernameInput(data.username);
         setRepos(data.repos);
         setCategoryOverrides(data.categoryOverrides);
         setIsPartial(data.isPartial ?? false);
@@ -329,6 +331,8 @@ export default function Home() {
 
         <div className="mx-auto w-full max-w-xl space-y-4">
           <UsernameInput
+            value={usernameInput}
+            onValueChange={setUsernameInput}
             onSubmit={handleFetch}
             isLoading={status === "fetching"}
             fetchedUsername={

@@ -9,30 +9,37 @@ import { Input } from "@/components/ui/input";
 import { GitHubIcon } from "@/components/icons";
 
 interface UsernameInputProps {
+  value: string;
+  onValueChange: (value: string) => void;
   onSubmit: (username: string) => void;
   isLoading: boolean;
   fetchedUsername?: string;
 }
 
-export function UsernameInput({ onSubmit, isLoading, fetchedUsername }: UsernameInputProps) {
-  const [username, setUsername] = useState("");
+export function UsernameInput({
+  value,
+  onValueChange,
+  onSubmit,
+  isLoading,
+  fetchedUsername,
+}: UsernameInputProps) {
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const validationError = validateUsername(username);
+    const validationError = validateUsername(value);
     if (validationError) {
       setError(validationError);
       return;
     }
 
     setError(null);
-    onSubmit(username.trim());
+    onSubmit(value.trim());
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUsername(e.target.value);
+    onValueChange(e.target.value);
     if (error) setError(null);
   };
 
@@ -46,7 +53,7 @@ export function UsernameInput({ onSubmit, isLoading, fetchedUsername }: Username
             </div>
             <Input
               type="text"
-              value={username}
+              value={value}
               onChange={handleChange}
               placeholder="GitHub username"
               disabled={isLoading}
@@ -65,7 +72,7 @@ export function UsernameInput({ onSubmit, isLoading, fetchedUsername }: Username
               </a>
             )}
           </div>
-          <Button type="submit" disabled={isLoading || !username.trim()} className="h-12 px-6">
+          <Button type="submit" disabled={isLoading || !value.trim()} className="h-12 px-6">
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
