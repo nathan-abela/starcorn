@@ -321,11 +321,6 @@ export function categorizeRepos(repos: GitHubRepo[], overrides?: CategoryOverrid
   return categories;
 }
 
-/** Returns all category names defined in the system. */
-export function getCategoryNames(): string[] {
-  return Object.keys(CATEGORY_DEFINITIONS);
-}
-
 /** Filters repos by substring match on name or description. */
 export function filterRepos(repos: GitHubRepo[], query: string): GitHubRepo[] {
   if (!query.trim()) return repos;
